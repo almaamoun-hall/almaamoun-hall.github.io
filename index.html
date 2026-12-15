@@ -370,6 +370,50 @@ input[type=time].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
   .app{display:block}
 }
 
+/* ---------- Hall desk settings: sections and counters (v11) ---------- */
+.set-sec{margin:0 0 22px;padding:16px 16px 4px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.set-sec>h3{font-size:18px;font-weight:700;margin:0 0 2px}
+.set-sec .sec-help{margin:0 0 14px}
+.set-sec>.chip{margin-bottom:18px}
+.set-sec .deps-edit+p{margin-bottom:18px!important}
+#sec-count~#statsBox{padding-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:12px;background:var(--soft)}
+.stat b{font-size:26px;line-height:1.1;font-weight:700}
+.stat span{font-size:13px;color:var(--muted);text-align:center}
+.st-table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:6px}
+.st-table th,.st-table td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}
+.st-table thead th{font-size:13px;color:var(--muted);white-space:nowrap}
+.st-table td,.st-table thead th:not(:first-child){text-align:end;width:28%}
+.st-type{display:inline-flex;align-items:center;gap:8px}
+.st-type svg{width:18px;height:18px;color:var(--muted)}
+.st-table tr.tot th,.st-table tr.tot td{font-weight:700;border-top:2px solid var(--line-2)}
+.st-table tr.can th,.st-table tr.can td{color:var(--muted);font-size:14px;border-bottom:0}
+.btn.del{flex-basis:100%}
+/* v12: Upcoming for everyone (header button), Settings menu with sub pages */
+.up-btn{display:flex;width:100%;margin-top:14px;justify-content:flex-start;gap:10px}
+.up-btn span{flex:1;text-align:start}
+.up-btn .up-go{width:18px;height:18px;color:var(--faint)}
+.list-day h3 .today-tag{margin:0 0 0 6px;font-size:12px;vertical-align:1px}
+[dir=rtl] .list-day h3 .today-tag{margin:0 6px 0 0}
+.row .new.live-n{background:var(--c)}
+.sh-head .back{margin-inline-start:-8px;flex:none}
+.hub{display:flex;flex-direction:column;gap:10px;margin:0 0 22px}
+.hub-row{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-align:start;color:var(--ink);transition:border-color .15s,background-color .15s}
+.hub-row:hover{border-color:var(--ink);background:var(--soft)}
+.hub-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--soft);flex:none}
+.hub-ic svg{width:22px;height:22px;color:var(--ink)}
+.hub-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hub-tx b{font-size:17px;font-weight:700;line-height:1.3}
+.hub-tx span{font-size:14px;color:var(--faint);line-height:1.4}
+.hub-go{width:20px;height:20px;color:var(--faint);flex:none}
+.closed-soon{list-style:none;margin:0 0 12px;padding:0}
+.closed-soon li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.closed-soon li>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.closed-soon li>span span{font-size:14px;color:var(--muted)}
+.closed-soon .btn{min-height:40px;padding:0 12px;font-size:14px}
+.sh-body>.sec-help{margin:0 0 16px}
+
 </style>
 </head>
 <body>
@@ -404,6 +448,7 @@ input[type=time].inp::-webkit-calendar-picker-indicator{opacity:.55;cursor:point
     <div class="dow" id="dow" aria-hidden="true"></div>
     <div class="weeks" id="weeks"></div>
     <div class="legend" id="legend"></div>
+    <button class="btn ghost up-btn" type="button" data-act="upcoming" id="upTop"></button>
   </section>
   <main class="agenda" id="main" tabindex="-1">
     <div class="ag-head">
@@ -449,6 +494,8 @@ const ICONS = {
   lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>', set: '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
   cal: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'
 };
 const I = (n, cls) => '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
@@ -521,6 +568,20 @@ const STR = {
     sNotify: 'Send booking emails to', sNotifyHelp: 'Separate addresses with commas.', sDaily: 'Email the day’s schedule every morning at 7:00',
     sDeps: 'Departments', sDepEn: 'English', sDepAr: 'Arabic', sAddDep: 'Add department', sRemove: 'Remove {x}', sPin: 'New hall desk PIN',
     sPinHelp: '6 to 12 digits. Leave empty to keep the current PIN.', saveS: 'Save settings', saving: 'Saving…', savedS: 'Settings saved.',
+    fSup: 'Supervisor', fSupPh: 'e.g. Prof. Dr. Ahmed Kareem…', eSup: 'Enter the supervisor’s name.', supervisor: 'Supervisor',
+    wholeOn: 'Whole day: every free time on this day will be blocked. Bookings already there stay.', submitWhole: 'Block the whole day', wholeOff: 'Choose times instead', eNoFreeBlock: 'There’s no free time left to block on this day.', wholeDone: 'Whole day blocked',
+    delB: 'Delete booking', delQ: 'Delete this booking? It disappears from the site and the counters, and no one is emailed. The row stays in the bookings sheet marked “deleted”.', delGo: 'Delete', deleting: 'Deleting…', deletedT: 'Booking deleted.',
+    closeCancelHelp2: 'Unticked, the bookings stay and you can move them. Ticked, each booking is cancelled and the hall Gmail gets an email for each one, so you can tell the presenters.',
+    secNames: 'Center and hall names', secHours: 'Opening hours and days', secMail: 'Emails', secDeps: 'Departments', secCount: 'Counters', secPin: 'Hall desk PIN',
+    secHoursHelp: 'When the hall can be booked.', secMailHelp: 'Who gets an email when coworkers book, change or cancel.', secDepsHelp: 'Shown on the form for seminars and workshops. Each has its own colour.',
+    upAll: 'All coming bookings, nearest first.', upNone: 'No bookings coming up yet.', upLoading: 'Loading the coming bookings…',
+    hubT: 'Settings', hubDetails: 'Website details', hubDetailsHelp: 'Opening hours, emails, departments, names and the hall desk PIN.',
+    hubBlock: 'Block time and close days', hubBlockHelp: 'Close part of a day, a whole day, or holidays. You write the reason.',
+    hubCountHelp: 'Site visits, and bookings by type for this month and all time.', backS: 'Back to Settings',
+    blockHelp: 'Close part of a day, or the whole day. Bookings already there stay.', closeHelp: 'For holidays: closes one or more days so nobody can book them.',
+    closedSoon: 'Closed days coming up', noClosedSoon: 'No closed days coming up.', closeReasonPh: 'e.g. Official holiday, Eid al-Adha…', eReason: 'Write the reason.',
+    secCountHelp: 'Site visits and bookings. Cancelled and deleted bookings and blocked time aren’t counted.', secPinHelp: 'The number you use to open the hall desk.',
+    cVisits: 'Site visits', cToday: 'Today', cMonth: 'This month', cAll: 'All time', cSince: 'Counting since {d}.', cType: 'Type', cTotal: 'All bookings', cCancelled: 'Cancelled', cLoading: 'Loading the counters…', cFail: 'Couldn’t load the counters. Try again.', cReload: 'Refresh counters',
     eHours: 'The hall must close after it opens.', eEmail: 'Enter a valid email address.', eStep: 'Opening hours must divide evenly into the booking steps.', ePinFmt: 'Use 6 to 12 digits for the PIN.'
   },
   ar: {
@@ -581,6 +642,20 @@ const STR = {
     sNotify: 'أرسل بريد الحجوزات إلى', sNotifyHelp: 'افصل بين العناوين بفاصلة.', sDaily: 'أرسل جدول اليوم كل صباح الساعة ٧:٠٠',
     sDeps: 'الأقسام', sDepEn: 'إنجليزي', sDepAr: 'عربي', sAddDep: 'أضف قسمًا', sRemove: 'احذف {x}', sPin: 'رقم سري جديد لمكتب القاعة',
     sPinHelp: 'من ٦ إلى ١٢ رقمًا. اتركه فارغًا للإبقاء على الرقم الحالي.', saveS: 'احفظ الإعدادات', saving: 'جارٍ الحفظ…', savedS: 'تم حفظ الإعدادات.',
+    fSup: 'المشرف', fSupPh: 'مثال: أ.د. أحمد كريم…', eSup: 'اكتب اسم المشرف.', supervisor: 'المشرف',
+    wholeOn: 'اليوم كله: سيُغلق كل وقت متاح في هذا اليوم. الحجوزات الموجودة تبقى.', submitWhole: 'أغلق اليوم كله', wholeOff: 'اختر الأوقات بدلًا من ذلك', eNoFreeBlock: 'لا يوجد وقت متاح لإغلاقه في هذا اليوم.', wholeDone: 'تم إغلاق اليوم كله',
+    delB: 'حذف الحجز', delQ: 'هل تريد حذف هذا الحجز؟ سيختفي من الموقع ومن العدّادات، ولا يُرسل بريد لأحد. يبقى السطر في جدول الحجوزات بحالة “deleted”.', delGo: 'احذف', deleting: 'جارٍ الحذف…', deletedT: 'تم حذف الحجز.',
+    closeCancelHelp2: 'إذا تركته بدون علامة تبقى الحجوزات ويمكنك نقلها. وإذا وضعت العلامة يُلغى كل حجز ويصل بريد القاعة رسالة لكل حجز، حتى تُبلغ المقدّمين.',
+    secNames: 'اسم المركز والقاعة', secHours: 'الدوام والأيام', secMail: 'البريد', secDeps: 'الأقسام', secCount: 'العدّادات', secPin: 'الرقم السري لمكتب القاعة',
+    secHoursHelp: 'متى يمكن حجز القاعة.', secMailHelp: 'من يصله بريد عندما يحجز الزملاء أو يغيّرون أو يلغون.', secDepsHelp: 'تظهر في استمارة السمنار وورشة العمل. لكل قسم لونه.',
+    upAll: 'كل الحجوزات القادمة، الأقرب أولًا.', upNone: 'لا توجد حجوزات قادمة بعد.', upLoading: 'جارٍ تحميل الحجوزات القادمة…',
+    hubT: 'الإعدادات', hubDetails: 'تفاصيل الموقع', hubDetailsHelp: 'الدوام، البريد، الأقسام، الأسماء والرقم السري لمكتب القاعة.',
+    hubBlock: 'إغلاق وقت وإغلاق أيام', hubBlockHelp: 'أغلق جزءًا من يوم، أو يومًا كاملًا، أو أيام عطلة. أنت تكتب السبب.',
+    hubCountHelp: 'زيارات الموقع، والحجوزات حسب النوع لهذا الشهر ولكل الوقت.', backS: 'رجوع إلى الإعدادات',
+    blockHelp: 'أغلق جزءًا من يوم أو اليوم كله. الحجوزات الموجودة تبقى.', closeHelp: 'للعطل: يغلق يومًا أو أكثر حتى لا يحجزه أحد.',
+    closedSoon: 'الأيام المغلقة القادمة', noClosedSoon: 'لا توجد أيام مغلقة قادمة.', closeReasonPh: 'مثال: عطلة رسمية، عيد الأضحى…', eReason: 'اكتب السبب.',
+    secCountHelp: 'زيارات الموقع والحجوزات. لا تُحسب الحجوزات الملغاة والمحذوفة والأوقات المغلقة.', secPinHelp: 'الرقم الذي تفتح به مكتب القاعة.',
+    cVisits: 'زيارات الموقع', cToday: 'اليوم', cMonth: 'هذا الشهر', cAll: 'المجموع الكلي', cSince: 'العدّ منذ {d}.', cType: 'النوع', cTotal: 'كل الحجوزات', cCancelled: 'ملغاة', cLoading: 'جارٍ تحميل العدّادات…', cFail: 'تعذّر تحميل العدّادات. حاول مجددًا.', cReload: 'حدّث العدّادات',
     eHours: 'يجب أن يكون وقت الإغلاق بعد وقت الفتح.', eEmail: 'اكتب عنوان بريد إلكتروني صحيحًا.', eStep: 'يجب أن ينقسم الدوام بالتساوي على خطوة الحجز.', ePinFmt: 'استخدم من ٦ إلى ١٢ رقمًا للرقم السري.'
   }
 };
@@ -596,7 +671,7 @@ const S = {
   lang: store.get('lang', (navigator.language || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en'),
   settings: null, today: '', nowMin: 0, month: '', sel: '', view: 'home', closed: {},
   byDate: new Map(), loadedMonths: new Set(), mine: store.get('mine', {}), admin: store.sget('admin'),
-  adminList: [], lastSync: null, fresh: null, loadError: false, demo: false
+  adminList: [], upList: [], lastSync: null, fresh: null, loadError: false, demo: false
 };
 
 /* ================= Helpers ================= */
@@ -685,11 +760,12 @@ async function post(fn) {
 }
 const CALL = RUN ? gas : API_URL ? post : null;
 const api = CALL ? {
-  boot: () => CALL('apiBootstrap'), range: (a, b) => CALL('apiRange', a, b), book: p => CALL('apiBook', p),
+  boot: v => CALL('apiBootstrap', v), range: (a, b) => CALL('apiRange', a, b), book: p => CALL('apiBook', p),
   cancel: (id, c) => CALL('apiCancel', id, c), update: (id, c, p) => CALL('apiUpdate', id, c, p), adminUpdate: (tk, id, p) => CALL('apiAdminUpdate', tk, id, p), login: (p, u) => CALL('apiAdminLogin', p, u || ''), sendUnlock: () => CALL('apiAdminSendUnlock'), logout: tk => CALL('apiAdminLogout', tk),
   adminList: (tk, a, b) => CALL('apiAdminList', tk, a, b), adminBook: (tk, p) => CALL('apiAdminBook', tk, p),
   adminCancel: (tk, id) => CALL('apiAdminCancel', tk, id), adminSettings: (tk, s) => CALL('apiAdminSettings', tk, s),
-  closeDays: (tk, p) => CALL('apiAdminCloseDays', tk, p), reopenDay: (tk, d) => CALL('apiAdminReopenDay', tk, d)
+  closeDays: (tk, p) => CALL('apiAdminCloseDays', tk, p), reopenDay: (tk, d) => CALL('apiAdminReopenDay', tk, d),
+  blockDay: (tk, d, r) => CALL('apiAdminBlockDay', tk, d, r), adminDelete: (tk, id) => CALL('apiAdminDelete', tk, id), stats: tk => CALL('apiAdminStats', tk), upcoming: () => CALL('apiUpcoming')
 } : makeDemo();
 
 function makeDemo() {
@@ -707,6 +783,7 @@ function makeDemo() {
       { id: 'other', en: 'Others', ar: 'أخرى' }
     ]
   };
+  const SUP = ['Prof. Dr. Ahmed Kareem', 'د. ليث محمود', 'Dr. Huda Naji'];
   const samples = [
     ['seminar', 'Composite layering in posterior teeth', 'Dr. Sara Ali', ['operative'], '08:45', '10:20'],
     ['meeting', 'اجتماع رؤساء الأقسام الشهري', 'د. حسين كاظم', [], '10:40', '11:35'],
@@ -725,12 +802,13 @@ function makeDemo() {
   const plan = [[0, 1, 7], [2, 3], [4, 5, 8], [6]];
   while (k < plan.length && guard++ < 30) {
     if (set.days.indexOf(wd(day)) >= 0) {
-      plan[k].forEach(i => { const s = samples[i]; codes['demo' + i] = 'DEMO' + i + 'K'; rows.push({ id: 'demo' + i, date: day, type: s[0], title: s[1], presenter: s[2], departments: s[3], otherDept: '', start: s[4], end: s[5], attendees: String(20 + i * 6), phone: '', notes: '', createdAt: new Date(Date.now() - i * 36e5).toISOString() }); });
+      plan[k].forEach(i => { const s = samples[i]; codes['demo' + i] = 'DEMO' + i + 'K'; rows.push({ id: 'demo' + i, date: day, type: s[0], title: s[1], presenter: s[2], supervisor: DEPT_REQUIRED.indexOf(s[0]) >= 0 ? SUP[i % SUP.length] : '', departments: s[3], otherDept: '', start: s[4], end: s[5], attendees: String(20 + i * 6), phone: '', notes: '', createdAt: new Date(Date.now() - i * 36e5).toISOString() }); });
       k++;
     }
     day = addDays(day, 1);
   }
-  const pub = b => ({ id: b.id, date: b.date, start: b.start, end: b.end, type: b.type, title: b.title, presenter: b.presenter, departments: b.departments.slice(), otherDept: b.otherDept || '' });
+  const visits = { total: 1284, days: {} }; visits.days[now().date] = 37;
+  const pub = b => ({ id: b.id, date: b.date, start: b.start, end: b.end, type: b.type, title: b.title, presenter: b.presenter, supervisor: b.supervisor || '', departments: b.departments.slice(), otherDept: b.otherDept || '' });
   const later = v => new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(v))), 280));
   const pubSet = () => ({ closed: Object.assign({}, closed), centerEn: set.centerEn, centerAr: set.centerAr, hallEn: set.hallEn, hallAr: set.hallAr, open: set.open, close: set.close, step: set.step, days: set.days, maxDaysAhead: set.maxDaysAhead, departments: set.departments, timeZone: set.timeZone });
   const admSet = () => Object.assign(pubSet(), { notify: set.notify, dailyEmail: set.dailyEmail });
@@ -751,10 +829,12 @@ function makeDemo() {
     if (DEPT_REQUIRED.indexOf(p.type) >= 0 && !(p.departments || []).length) return { ok: false, error: 'needDepartment', field: 'departments' };
     if ((p.departments || []).length > 1) return { ok: false, error: 'oneDepartment', field: 'departments' };
     if ((p.departments || []).indexOf('other') >= 0 && String(p.otherDept || '').trim().length < 2) return { ok: false, error: 'needOther', field: 'otherDept' };
+    p.supervisor = DEPT_REQUIRED.indexOf(p.type) >= 0 ? String(p.supervisor || '').trim() : '';
+    if (DEPT_REQUIRED.indexOf(p.type) >= 0 && p.supervisor.length < 2) return { ok: false, error: 'needSupervisor', field: 'supervisor' };
     const clash = rows.filter(r => r !== old && r.date === p.date && s < toMin(r.end) && e > toMin(r.start));
     if (clash.length) return { ok: false, error: 'conflict', conflicts: clash.map(pub) };
     if (old) {
-      const keys = ['date', 'start', 'end', 'type', 'title', 'presenter', 'otherDept', 'attendees', 'phone', 'notes'];
+      const keys = ['date', 'start', 'end', 'type', 'title', 'presenter', 'supervisor', 'otherDept', 'attendees', 'phone', 'notes'];
       const nb = Object.assign({}, old, p, { title: String(p.title || '').trim(), presenter: (p.presenter || '').trim(), departments: (p.departments || []).slice() });
       ['attendees', 'phone', 'notes'].forEach(k => { if (!(k in p)) nb[k] = old[k]; });
       const changed = keys.some(k => String(old[k] || '') !== String(nb[k] || '')) || old.departments.join() !== nb.departments.join();
@@ -767,14 +847,35 @@ function makeDemo() {
     return { ok: true, booking: pub(b), code: code };
   }
   return {
-    boot: () => later({ ok: true, settings: pubSet(), today: now().date, nowMin: now().min }),
+    boot: v => { if (v === true) { visits.total++; visits.days[now().date] = (visits.days[now().date] || 0) + 1; } return later({ ok: true, settings: pubSet(), today: now().date, nowMin: now().min }); },
+    blockDay: (tk, d, r) => {
+      const n = now(), open = toMin(set.open), close = toMin(set.close);
+      if (d < n.date) return later({ ok: false, error: 'past' });
+      if (String(r || '').trim().length < 2) return later({ ok: false, error: 'needTitle', field: 'title' });
+      let cur = d === n.date ? Math.max(open, Math.ceil(n.min / 5) * 5) : open;
+      const taken = rows.filter(x => x.date === d).map(x => [toMin(x.start), toMin(x.end)]).sort((a, b) => a[0] - b[0]), gaps = [];
+      taken.forEach(([a, b]) => { if (a > cur) gaps.push([cur, Math.min(a, close)]); cur = Math.max(cur, b); });
+      if (cur < close) gaps.push([cur, close]);
+      const made = gaps.filter(g => g[1] - g[0] >= MIN_LEN).map((g, i) => { const b = { id: 'demoblk' + Date.now().toString(36) + i, date: d, start: toHM(g[0]), end: toHM(g[1]), type: 'blocked', title: r || '', presenter: '', supervisor: '', departments: [], otherDept: '', attendees: '', phone: '', notes: '', createdAt: new Date().toISOString(), source: 'desk' }; rows.push(b); return pub(b); });
+      return later(made.length ? { ok: true, bookings: made } : { ok: false, error: 'noFree' });
+    },
+    upcoming: () => { const n = now(); return later({ ok: true, bookings: rows.filter(r => r.type !== 'blocked' && (r.date > n.date || (r.date === n.date && toMin(r.end) > n.min))).map(pub).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start)), today: n.date, nowMin: n.min }); },
+    adminDelete: (tk, id) => { const i = rows.findIndex(r => r.id === id); if (i >= 0) rows.splice(i, 1); return later(i >= 0 ? { ok: true } : { ok: false, error: 'notFound' }); },
+    stats: () => {
+      const m = now().date.slice(0, 7), types = {}, total = { month: 0, all: 0 };
+      TYPE_KEYS.forEach(k => { types[k] = { month: 0, all: 0 }; });
+      rows.forEach(r => { if (r.type === 'blocked') return; types[r.type] = types[r.type] || { month: 0, all: 0 }; types[r.type].all++; total.all++; if (r.date.slice(0, 7) === m) { types[r.type].month++; total.month++; } });
+      const vm = Object.keys(visits.days).filter(d => d.slice(0, 7) === m).reduce((a, d) => a + visits.days[d], 0) + 412;
+      return later({ ok: true, visits: { today: visits.days[now().date] || 0, month: vm, total: visits.total, since: '2026-12-04' }, types: types, total: total, cancelled: { month: 1, all: 3 }, month: m });
+    },
     range: (a, b) => later({ ok: true, bookings: rows.filter(r => r.date >= a && r.date <= b).map(pub), closed: Object.fromEntries(Object.entries(closed).filter(([d]) => d >= a && d <= b)), today: now().date, nowMin: now().min }),
     closeDays: (tk, p) => {
       if (!p.from || !p.to || p.to < p.from || diffDays(p.from, p.to) > 31) return later({ ok: false, error: 'badRange' });
+      if (String(p.reason || '').trim().length < 2) return later({ ok: false, error: 'needReason' });
       let n = 0;
       for (let d = p.from; d <= p.to; d = addDays(d, 1)) {
-        closed[d] = p.reason || 'Official holiday';
-        if (p.cancel) for (let i = rows.length - 1; i >= 0; i--) if (rows[i].date === d) { rows.splice(i, 1); n++; }
+        closed[d] = String(p.reason).trim();
+        if (p.cancel === true) for (let i = rows.length - 1; i >= 0; i--) if (rows[i].date === d) { rows.splice(i, 1); n++; }
       }
       return later({ ok: true, closed: Object.assign({}, closed), cancelled: n });
     },
@@ -793,6 +894,8 @@ function makeDemo() {
       const i = rows.findIndex(r => r.id === id);
       if (i < 0) return later({ ok: false, error: 'notFound' });
       if ((codes[id] || 'DEMO12') !== String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) return later({ ok: false, error: 'badCode' });
+      const n = now(), r = rows[i];
+      if (r.date < n.date || (r.date === n.date && toMin(r.end) <= n.min)) return later({ ok: false, error: 'finished' });
       rows.splice(i, 1); return later({ ok: true });
     },
     login: (p, u) => {
@@ -879,6 +982,7 @@ function applyLang() {
   $('#goBtn').textContent = t('bookNow');
   $('#deskHome').textContent = t('deskLink');
   document.title = hall + ' · ' + center;
+  { const u = $('#upTop'); u.innerHTML = I('list') + '<span>' + esc(t('upT')) + '</span>' + I('chevR', 'flip up-go'); }
   ['#langHome', '#langTop'].forEach(sel => { const b = $(sel); b.innerHTML = I('globe') + '<span>' + esc(t('switchLang')) + '</span>'; b.setAttribute('lang', ar ? 'en' : 'ar'); b.setAttribute('aria-label', t('switchLang')); b.title = t('switchLang'); });
   $('#skipLink').textContent = t('skip');
   $('#headBook').innerHTML = I('plus') + esc(t('bookHall'));
@@ -924,8 +1028,6 @@ function renderDesk() {
   el.hidden = false;
   el.innerHTML = '<b>' + I('lock') + esc(t('deskMode')) + '</b>' +
     '<button type="button" data-act="upcoming">' + esc(t('upcoming')) + (n ? '<span class="badge">' + esc(fmtNum(n)) + '</span>' : '') + '</button>' +
-    '<button type="button" data-act="block">' + esc(t('blockT')) + '</button>' +
-    '<button type="button" data-act="closedays">' + esc(t('closeDaysT')) + '</button>' +
     '<button type="button" data-act="settings">' + esc(t('settingsT')) + '</button>' +
     '<button type="button" data-act="exit">' + esc(t('exit')) + '</button>';
 }
@@ -1096,7 +1198,7 @@ function closeSheet() {
   if (typeof dlg.close === 'function' && dlg.open) dlg.close(); else dlg.removeAttribute('open');
   if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
-const sheetHead = title => '<div class="sh-head"><h2 id="dlgTitle" tabindex="-1">' + esc(title) + '</h2><button type="button" class="icon-btn" data-act="close" aria-label="' + esc(t('close')) + '">' + I('x') + '</button></div>';
+const sheetHead = (title, back) => '<div class="sh-head">' + (back ? '<button type="button" class="icon-btn back" data-act="back" aria-label="' + esc(t('backS')) + '" title="' + esc(t('backS')) + '">' + I('chevL', 'flip') + '</button>' : '') + '<h2 id="dlgTitle" tabindex="-1">' + esc(title) + '</h2><button type="button" class="icon-btn" data-act="close" aria-label="' + esc(t('close')) + '">' + I('x') + '</button></div>';
 dlg.addEventListener('click', e => { if (e.target === dlg && !sheetDirty) closeSheet(); });
 dlg.addEventListener('input', () => { sheetDirty = true; });
 
@@ -1111,16 +1213,16 @@ function errMsg(code, extra) {
     closedDay: t('eClosed'), tooFar: t('eFar', { n: fmtNum(S.settings.maxDaysAhead) }), past: t('ePast'), badDate: t('eTime'),
     outsideHours: t('eTime'), badTime: t('eTime'), badPhone: t('ePhone'), badAttendees: t('eAtt'), busy: t('eBusy'),
     needLogin: t('eLogin'), badCode: t('eCode'), notFound: t('eGone'), badPin: t('ePin'), locked: t('eLocked'),
-    badHours: t('eHours'), badStep: t('eStep'), needOther: t('eOther'), oneDepartment: t('eDeps1'), tooShort: t('eShort'), badEmail: t('eEmail'), finished: t('eFinished'), conflict: t('eConflict', { r: extra || '' })
+    badHours: t('eHours'), badStep: t('eStep'), needOther: t('eOther'), oneDepartment: t('eDeps1'), tooShort: t('eShort'), badEmail: t('eEmail'), finished: t('eFinished'), needSupervisor: t('eSup'), noFree: t('eNoFreeBlock'), needReason: t('eReason'), conflict: t('eConflict', { r: extra || '' })
   })[code] || t('eServer');
 }
 const alertBox = (msg, ok) => '<div class="alert' + (ok ? ' ok' : '') + '" role="alert">' + I(ok ? 'check' : 'alert') + '<span>' + esc(msg) + '</span></div>';
 
 /* ================= Booking form ================= */
-let formMode = 'book', formEdit = null;
+let formMode = 'book', formEdit = null, formWhole = false;
 function openBook(pre, mode, edit) {
   formMode = mode || 'book';
-  formEdit = edit || null;
+  formEdit = edit || null; formWhole = false;
   const admin = formMode === 'block';
   let date = (pre && pre.date) || S.sel;
   if (!admin && !edit && (!isOpenDay(date) || date < S.today)) date = nextOpenDay(S.today);
@@ -1130,17 +1232,18 @@ function openBook(pre, mode, edit) {
   const maxD = addDays(S.today, S.settings.maxDaysAhead);
   const opt = '<span class="opt">' + esc(t('opt')) + '</span>';
   const tIn = (id, name, lbl) => '<label class="field" id="' + id + 'Field"><span class="lbl">' + esc(lbl) + '</span><input class="inp num" type="time" step="60" name="' + name + '" id="' + id + '" min="' + S.settings.open + '" max="' + S.settings.close + '" required></label>';
-  openSheet('<form class="sh" id="bookForm" novalidate>' + sheetHead(edit ? t('fEditTitle') : admin ? t('fBlockTitle') : t('fTitle')) +
-    '<div class="sh-body"><div id="formAlert"></div>' +
+  openSheet('<form class="sh" id="bookForm" novalidate>' + sheetHead(edit ? t('fEditTitle') : admin ? t('fBlockTitle') : t('fTitle'), admin && !edit) +
+    '<div class="sh-body">' + (admin && !edit ? '<p class="help sec-help">' + esc(t('blockHelp')) + '</p>' : '') + '<div id="formAlert"></div>' +
     (askCode ? '<label class="field"><span class="lbl">' + esc(t('cancelCodeL')) + '</span><input class="inp" id="fCode" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" maxlength="12" placeholder="' + esc(t('codePh')) + '" style="max-width:220px;letter-spacing:.08em"><p class="help">' + esc(t('editCodeHelp')) + '</p></label>' : '') +
     '<label class="field"><span class="lbl">' + esc(t('fDay')) + '</span><input class="inp" type="date" name="date" id="fDate" required min="' + S.today + '"' + (admin ? '' : ' max="' + maxD + '"') + ' value="' + date + '"><p class="help" id="fDateLong"></p></label>' +
     '<div class="two times">' + tIn('fStart', 'start', t('fFrom')) + tIn('fEnd', 'end', t('fTo')) + '</div>' +
     '<p class="time-msg" id="timeMsg" aria-live="polite"></p>' +
-    (admin ? '<p style="margin:-6px 0 18px"><button type="button" class="btn ghost" data-act="wholeday">' + I('cal') + esc(t('wholeDay')) + '</button></p>' +
-      '<label class="field"><span class="lbl">' + esc(t('fReason')) + '</span><input class="inp" name="title" id="fTitleIn" maxlength="120" autocomplete="off" placeholder="' + esc(t('fReasonPh')) + '"></label>'
+    (admin ? (edit ? '' : '<p style="margin:-6px 0 18px"><button type="button" class="btn ghost" data-act="wholeday" id="wholeBtn" aria-pressed="false">' + I('cal') + esc(t('wholeDay')) + '</button></p>') +
+      '<label class="field" id="titleField"><span class="lbl">' + esc(t('fReason')) + '</span><input class="inp" name="title" id="fTitleIn" maxlength="120" autocomplete="off" required placeholder="' + esc(t('fReasonPh')) + '"></label>'
       : '<fieldset class="field" id="fsType"><legend class="lbl">' + esc(t('fType')) + '</legend><div class="chips">' + types + '</div></fieldset>' +
       '<label class="field" id="titleField"><span class="lbl">' + esc(t('fTitleL')) + '</span><input class="inp" name="title" id="fTitleIn" maxlength="120" autocomplete="off" placeholder="' + esc(t('fTitlePh')) + '"></label>' +
       '<label class="field"><span class="lbl" id="presLbl">' + esc(t('fPresenter')) + '</span><input class="inp" name="presenter" id="fPres" maxlength="80" autocomplete="name" placeholder="' + esc(t('fPresenterPh')) + '"></label>' +
+      '<label class="field" id="supField"><span class="lbl">' + esc(t('fSup')) + '</span><input class="inp" name="supervisor" id="fSup" maxlength="80" autocomplete="off" placeholder="' + esc(t('fSupPh')) + '"></label>' +
       '<fieldset class="field" id="fsDeps"><legend class="lbl">' + esc(t('fDeps')) + '</legend><div class="chips">' + deps + '</div><p class="help">' + esc(t('fDepsHelp')) + '</p>' +
       '<label class="other-in" id="otherWrap" hidden><span class="lbl">' + esc(t('fOther')) + '</span><input class="inp" name="otherDept" id="fOther" maxlength="60" autocomplete="off" placeholder="' + esc(t('fOtherPh')) + '"></label></fieldset>' +
       (hidePrivate ? '<p class="help">' + esc(t('editKeeps')) + '</p>' :
@@ -1150,7 +1253,7 @@ function openBook(pre, mode, edit) {
     '</div><div class="sh-foot"><button type="submit" class="btn primary block" id="fSubmit"></button></div></form>', '#dlgTitle');
   const f = $('#bookForm');
   f.addEventListener('submit', submitBook);
-  $('#fDate').addEventListener('change', () => fillTimes());
+  $('#fDate').addEventListener('change', () => { if (formWhole) { ensureDate($('#fDate').value).then(updateSubmit, updateSubmit); $('#fDateLong').textContent = dayLong($('#fDate').value); } else fillTimes(); });
   $('#fStart').addEventListener('change', () => startChanged());
   $('#fStart').addEventListener('input', () => updateSubmit());
   $('#fEnd').addEventListener('input', () => updateSubmit());
@@ -1168,6 +1271,7 @@ function openBook(pre, mode, edit) {
     if (!fs) return;
     const show = !!ty && DEPT_REQUIRED.indexOf(ty.value) >= 0;
     fs.hidden = !show;
+    const sf = $('#supField'); if (sf) { sf.hidden = !show; if (!show) $('#fSup').value = ''; }
     if (!show) { fs.querySelectorAll('input[name=departments]').forEach(x => { x.checked = false; }); const w = $('#otherWrap'); if (w) w.hidden = true; const o = $('#fOther'); if (o) o.value = ''; }
   };
   f.addEventListener('change', e => { if (e.target.name === 'type') { syncDepOpt(); const fs = $('#fsDeps'); if (fs) clearFieldError(fs.querySelector('input')); } });
@@ -1176,6 +1280,7 @@ function openBook(pre, mode, edit) {
     $('#fTitleIn').value = edit.title || '';
     if ($('#fPres')) $('#fPres').value = edit.presenter || '';
   }
+  if (edit && $('#fSup')) $('#fSup').value = edit.supervisor || '';
   syncDepOpt();
   if (edit) {
     (edit.departments || []).forEach(id => { const r = f.querySelector('input[name=departments][value="' + id + '"]'); if (r) r.checked = true; });
@@ -1234,8 +1339,23 @@ function timeProblem(date, st, en, admin) {
   if (clash.length) return t('eOverlap', { r: clash.map(b => fmtRange(b.start, b.end)).join(sep()) });
   return '';
 }
+function setWhole(on) {
+  formWhole = !!on;
+  const st = $('#fStart'), en = $('#fEnd'), b = $('#wholeBtn');
+  if (formWhole) { st.value = S.settings.open; en.value = S.settings.close; }
+  st.disabled = en.disabled = formWhole;
+  if (b) { b.setAttribute('aria-pressed', String(formWhole)); b.innerHTML = I(formWhole ? 'x' : 'cal') + esc(t(formWhole ? 'wholeOff' : 'wholeDay')); }
+  if (!formWhole) fillTimes(); else updateSubmit();
+}
 function updateSubmit() {
   const btn = $('#fSubmit'); if (!btn) return;
+  if (formWhole) {
+    const has = freeIntervals($('#fDate').value, { admin: true }).length > 0, msg = $('#timeMsg');
+    btn.disabled = !has; btn.textContent = t('submitWhole');
+    msg.classList.toggle('bad', !has);
+    msg.innerHTML = I(has ? 'info' : 'alert') + '<span>' + esc(t(has ? 'wholeOn' : 'eNoFreeBlock')) + '</span>';
+    return;
+  }
   const st = $('#fStart').value, en = $('#fEnd').value, msg = $('#timeMsg');
   const ready = !$('#fStart').disabled;
   const prob = ready ? timeProblem($('#fDate').value, st, en, formMode === 'block' || (!!formEdit && !!S.admin)) : t('eTime');
@@ -1252,7 +1372,7 @@ function setFieldError(name, msg) {
     const el = $('#fStart'); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'timeMsg');
     return el;
   }
-  const map = { title: '#fTitleIn', presenter: '#fPres', departments: '#fsDeps', otherDept: '#fOther', type: '#fsType', attendees: '#fAtt', phone: '#fPhone', start: '#fStart', date: '#fDate', code: '#fCode' };
+  const map = { title: '#fTitleIn', presenter: '#fPres', supervisor: '#fSup', departments: '#fsDeps', otherDept: '#fOther', type: '#fsType', attendees: '#fAtt', phone: '#fPhone', start: '#fStart', date: '#fDate', code: '#fCode' };
   const el = $(map[name] || '#fStart');
   if (!el) { $('#formAlert').innerHTML = alertBox(msg); return null; }
   const holder = el.closest('.other-in') || el.closest('.field') || el;
@@ -1277,21 +1397,26 @@ async function submitBook(e) {
   const fd = new FormData(f);
   const p = {
     date: fd.get('date'), start: fd.get('start'), end: fd.get('end'), type: admin ? 'blocked' : fd.get('type'),
-    title: String(fd.get('title') || '').trim(), presenter: String(fd.get('presenter') || '').trim(),
+    title: String(fd.get('title') || '').trim(), presenter: String(fd.get('presenter') || '').trim(), supervisor: String(fd.get('supervisor') || '').trim(),
     departments: fd.getAll('departments'), otherDept: String(fd.get('otherDept') || '').trim(), attendees: String(fd.get('attendees') || '').trim(),
     phone: String(fd.get('phone') || '').trim(), notes: String(fd.get('notes') || '').trim()
   };
   const errs = [];
   const editCode = formEdit && !S.admin ? (S.mine[formEdit.id] || String(fd.get('code') || '').trim()) : '';
   if (formEdit && !S.admin) { delete p.attendees; delete p.phone; delete p.notes; if (!editCode) errs.push(['code', t('cancelCodeHelp')]); }
+  if (formWhole) {
+    if (p.title.length < 2) { focusErr(setFieldError('title', t('eReason'))); return; }
+    await blockWholeDay(p.date, p.title); return;
+  }
   const tp = timeProblem(p.date, p.start, p.end, admin || (!!formEdit && !!S.admin));
   if (tp) errs.push(['start', tp]);
   if (!admin && !p.type) errs.push(['type', t('eType')]);
   const nt = !admin && NO_TITLE.indexOf(p.type) >= 0;
   if (nt) p.title = '';
-  else if (p.title.length < 2) errs.push(['title', t('eTitle')]);
+  else if (p.title.length < 2) errs.push(['title', admin ? t('eReason') : t('eTitle')]);
   if (!admin && p.presenter.length < 2) errs.push(['presenter', nt ? t('eYourName') : t('ePresenter')]);
-  if (DEPT_REQUIRED.indexOf(p.type) < 0) { p.departments = []; p.otherDept = ''; }
+  if (DEPT_REQUIRED.indexOf(p.type) < 0) { p.departments = []; p.otherDept = ''; p.supervisor = ''; }
+  if (!admin && DEPT_REQUIRED.indexOf(p.type) >= 0 && p.supervisor.length < 2) errs.push(['supervisor', t('eSup')]);
   if (!admin && DEPT_REQUIRED.indexOf(p.type) >= 0 && !p.departments.length) errs.push(['departments', t('eDeps')]);
   if (p.departments.length > 1) errs.push(['departments', t('eDeps1')]);
   if (p.departments.indexOf('other') >= 0 && p.otherDept.length < 2) errs.push(['otherDept', t('eOther')]);
@@ -1338,6 +1463,15 @@ async function submitBook(e) {
   if (admin) { closeSheet(); toast(t('blockedDone')); return; }
   showDone(b, res.code, wasEdit);
 }
+async function blockWholeDay(date, reason) {
+  const btn = $('#fSubmit'); busyBtn(btn, true, t('booking'));
+  let res;
+  try { res = await api.blockDay(S.admin.token, date, reason); } catch (x) { busyBtn(btn, false); $('#formAlert').innerHTML = alertBox(t('eNet')); return; }
+  if (!res.ok) { busyBtn(btn, false); if (res.error === 'needLogin') endDesk(); $('#formAlert').innerHTML = alertBox(errMsg(res.error)); return; }
+  sheetDirty = false; S.sel = date; S.month = date.slice(0, 7);
+  try { await loadMonth(S.month, true); } catch (x) { /* next refresh */ }
+  closeSheet(); renderCal(); renderAgenda(); toast(t('wholeDone'));
+}
 function focusErr(el) { if (!el) return; const target = el.matches('fieldset') ? el.querySelector('input') : el; target.focus(); target.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
 function gcalUrl(b) {
@@ -1363,7 +1497,7 @@ function findBooking(id) {
   const a = S.adminList.find(x => x.id === id);
   if (a) return a;
   for (const list of S.byDate.values()) { const b = list.find(x => x.id === id); if (b) return b; }
-  return null;
+  return S.upList.find(x => x.id === id) || null;
 }
 function openDetails(id) {
   const b = findBooking(id); if (!b) return;
@@ -1371,6 +1505,7 @@ function openDetails(id) {
   const rows = [];
   if (b.presenter && b.title) rows.push([t('presenter'), esc(b.presenter)]);
   else if (b.presenter) rows.push([t('bookedBy'), esc(b.presenter)]);
+  if (b.supervisor) rows.push([t('supervisor'), '<span dir="auto">' + esc(b.supervisor) + '</span>']);
   if (deps) rows.push([t('departments'), '<div class="tags">' + deps + '</div>']);
   if (S.admin) {
     if (b.code) rows.push([t('codeL'), esc(b.code), 'code-v']);
@@ -1385,6 +1520,7 @@ function openDetails(id) {
   // Only the person who booked (their phone keeps the code) or the hall desk sees Change and Cancel.
   // Someone who booked from another phone taps the quiet link and uses their code.
   if (!past && (S.admin || S.mine[b.id])) action = ownerBtns(b.id);
+  else if (past && S.admin) action = delBtn(b.id);
   else if (!past && b.type !== 'blocked') action = '<button type="button" class="linkish own-q" data-act="mycode" data-id="' + esc(b.id) + '">' + esc(t('ownQ')) + '</button>';
   openSheet('<div class="sh">' + sheetHead(dayLong(b.date)) + '<div class="sh-body det">' +
     '<span class="det-type t-' + esc(b.type) + '" style="--c:' + bookColor(b) + '">' + I(b.type) + esc(typeName(b.type)) + '</span>' + (past ? '<span class="done-tag">' + I('check') + esc(t('finished')) + '</span>' : '') + (mine ? ' <span class="tag" style="background:var(--ok-bg);color:var(--ok)">' + esc(t('yours')) + '</span>' : '') +
@@ -1395,7 +1531,28 @@ function openDetails(id) {
 }
 function ownerBtns(id) {
   return '<button type="button" class="btn ghost" data-act="change" data-id="' + esc(id) + '">' + esc(t('changeB')) + '</button>' +
-    '<button type="button" class="btn danger" data-act="askcancel" data-id="' + esc(id) + '">' + esc(t('cancelB')) + '</button>';
+    '<button type="button" class="btn danger" data-act="askcancel" data-id="' + esc(id) + '">' + esc(t('cancelB')) + '</button>' + (S.admin ? delBtn(id) : '');
+}
+// Hall desk only: delete any booking, even a finished one.
+const delBtn = id => '<button type="button" class="btn danger del" data-act="askdel" data-id="' + esc(id) + '">' + esc(t('delB')) + '</button>';
+function askDelete(id) {
+  const box = $('#cancelBox'), foot = dlg.querySelector('.sh-foot');
+  if (foot) foot.hidden = true;
+  box.innerHTML = '<form class="confirm" id="delForm" novalidate><p>' + esc(t('delQ')) + '</p><div id="delAlert"></div>' +
+    '<div class="sh-foot" style="padding:0;border:0"><button type="button" class="btn ghost" data-act="keep">' + esc(t('keepB')) + '</button>' +
+    '<button type="submit" class="btn danger solid" id="dGo">' + esc(t('delGo')) + '</button></div></form>';
+  $('#dGo').focus();
+  $('#delForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const btn = $('#dGo'); busyBtn(btn, true, t('deleting'));
+    let res;
+    try { res = await api.adminDelete(S.admin.token, id); } catch (e) { busyBtn(btn, false); $('#delAlert').innerHTML = alertBox(t('eNet')); return; }
+    if (!res.ok) { busyBtn(btn, false); if (res.error === 'needLogin') endDesk(); $('#delAlert').innerHTML = alertBox(errMsg(res.error)); return; }
+    S.byDate.forEach((list, d) => S.byDate.set(d, list.filter(x => x.id !== id)));
+    S.adminList = S.adminList.filter(x => x.id !== id);
+    delete S.mine[id]; store.set('mine', S.mine);
+    closeSheet(); renderCal(); renderAgenda(); renderDesk(); toast(t('deletedT'));
+  });
 }
 function askCancel(id) {
   const box = $('#cancelBox'), foot = dlg.querySelector('.sh-foot');
@@ -1482,46 +1639,94 @@ function listText() {
   S.adminList.forEach(b => {
     if (b.date !== cur) { cur = b.date; out.push('', dayLong(b.date)); }
     const extra = [b.code ? t('codeL') + ': ' + b.code : '', b.attendees ? t('attendees') + ': ' + b.attendees : '', b.phone ? t('phone') + ': ' + b.phone : '', b.notes ? t('notes') + ': ' + b.notes : ''].filter(Boolean).join(' · ');
-    out.push(fmtRange(b.start, b.end) + '  ' + typeName(b.type) + (b.title ? ' — ' + b.title : '') + (b.presenter ? ' — ' + b.presenter : '') +
+    out.push(fmtRange(b.start, b.end) + '  ' + typeName(b.type) + (b.title ? ' — ' + b.title : '') + (b.presenter ? ' — ' + b.presenter : '') + (b.supervisor ? ' (' + t('supervisor') + ': ' + b.supervisor + ')' : '') +
       ((b.departments || []).length ? ' (' + depNames(b).join(sep()) + ')' : '') + (extra ? '\n   ' + extra : ''));
   });
   return out.join('\n');
 }
-function openUpcoming() {
+// Upcoming is for everyone: every coming booking, nearest first. The hall desk also sees blocked time, "New" badges,
+// Copy list and the sheet link. Bookings that already finished today aren't listed.
+const comingOnly = list => list.filter(b => b.date > S.today || (b.date === S.today && toMin(b.end) > S.nowMin));
+function upRows(list, desk) {
   const seen = store.get('seen', '');
   let html = '', cur = '';
-  S.adminList.forEach(b => {
-    if (b.date !== cur) { html += (cur ? '</div>' : '') + '<div class="list-day"><h3>' + esc(dayLong(b.date)) + '</h3>'; cur = b.date; }
-    const isNew = b.createdAt > seen && b.source !== 'desk';
+  list.forEach(b => {
+    if (b.date !== cur) { html += (cur ? '</div>' : '') + '<div class="list-day"><h3>' + esc(dayLong(b.date)) + (b.date === S.today ? ' <span class="today-tag">' + esc(t('todayTag')) + '</span>' : '') + '</h3>'; cur = b.date; }
+    const isNew = desk && b.createdAt > seen && b.source !== 'desk';
+    const live = b.date === S.today && toMin(b.start) <= S.nowMin;
     const meta = [typeName(b.type), b.presenter, depNames(b).join(sep())].filter(Boolean).join(' · ');
     html += '<button type="button" class="row" data-id="' + esc(b.id) + '" style="--c:' + bookColor(b) + '"><span class="tm"><i class="dot" aria-hidden="true"></i>' + esc(fmtRange(b.start, b.end)) + '</span><span class="ti" dir="auto">' + esc(showTitle(b)) +
-      (isNew ? '<span class="new">' + esc(t('isNew')) + '</span>' : '') + '</span><span class="mt">' + esc(meta) + '</span></button>';
+      (live ? '<span class="new live-n">' + esc(t('liveNow')) + '</span>' : '') + (isNew ? '<span class="new">' + esc(t('isNew')) + '</span>' : '') + '</span><span class="mt" dir="auto">' + esc(meta) + '</span></button>';
   });
-  if (cur) html += '</div>';
-  openSheet('<div class="sh">' + sheetHead(t('upT')) + '<div class="sh-body">' + (html || '<div class="note">' + I('info') + '<span>' + esc(t('noUp')) + '</span></div>') + '</div>' +
-    '<div class="sh-foot"><button type="button" class="btn ghost" data-act="copylist"' + (S.adminList.length ? '' : ' disabled') + '>' + I('copy') + esc(t('copyList')) + '</button>' +
-    (S.admin.sheetUrl ? '<a class="btn ghost" href="' + esc(S.admin.sheetUrl) + '" target="_blank" rel="noopener">' + I('ext') + esc(t('openSheet')) + '</a>' : '') + '</div></div>', '#dlgTitle');
-  store.set('seen', new Date().toISOString());
-  renderDesk();
+  return cur ? html + '</div>' : '';
 }
+async function openUpcoming() {
+  if (S.admin) {
+    try { await loadAdminList(); } catch (x) { /* show what we have */ }
+    if (!S.admin) return;
+    const list = comingOnly(S.adminList), html = upRows(list, true);
+    openSheet('<div class="sh">' + sheetHead(t('upT')) + '<div class="sh-body"><p class="help sec-help">' + esc(t('upAll')) + '</p>' + (html || '<div class="note">' + I('info') + '<span>' + esc(t('noUp')) + '</span></div>') + '</div>' +
+      '<div class="sh-foot"><button type="button" class="btn ghost" data-act="copylist"' + (list.length ? '' : ' disabled') + '>' + I('copy') + esc(t('copyList')) + '</button>' +
+      (S.admin.sheetUrl ? '<a class="btn ghost" href="' + esc(S.admin.sheetUrl) + '" target="_blank" rel="noopener">' + I('ext') + esc(t('openSheet')) + '</a>' : '') + '</div></div>', '#dlgTitle');
+    store.set('seen', new Date().toISOString());
+    renderDesk();
+    return;
+  }
+  openSheet('<div class="sh">' + sheetHead(t('upT')) + '<div class="sh-body" id="upBody"><p class="help">' + esc(t('upLoading')) + '</p></div></div>', '#dlgTitle');
+  let res;
+  try { res = await api.upcoming(); } catch (x) { res = null; }
+  const box = $('#upBody'); if (!box) return;
+  if (!res || !res.ok) { box.innerHTML = alertBox(t('loadFail')); return; }
+  if (res.today) { S.today = res.today; S.nowMin = res.nowMin; }
+  S.upList = res.bookings;
+  const html = upRows(comingOnly(S.upList), false);
+  box.innerHTML = '<p class="help sec-help">' + esc(t('upAll')) + '</p>' + (html || '<div class="note">' + I('info') + '<span>' + esc(t('upNone')) + '</span></div>');
+}
+// Settings is the hall desk's umbrella: Website details, Block time and close days, Counters.
 function openSettings() {
+  const row = (act, icon, title, help) => '<button type="button" class="hub-row" data-act="' + act + '"><span class="hub-ic" aria-hidden="true">' + I(icon) + '</span><span class="hub-tx"><b>' + esc(title) + '</b><span>' + esc(help) + '</span></span>' + I('chevR', 'flip hub-go') + '</button>';
+  openSheet('<div class="sh">' + sheetHead(t('hubT')) + '<div class="sh-body"><nav class="hub" aria-label="' + esc(t('hubT')) + '">' +
+    row('setdetails', 'set', t('hubDetails'), t('hubDetailsHelp')) +
+    row('setblock', 'blocked', t('hubBlock'), t('hubBlockHelp')) +
+    row('setcount', 'chart', t('secCount'), t('hubCountHelp')) + '</nav></div></div>', '#dlgTitle');
+}
+function openSetBlock() {
+  const row = (act, icon, title, help) => '<button type="button" class="hub-row" data-act="' + act + '"><span class="hub-ic" aria-hidden="true">' + I(icon) + '</span><span class="hub-tx"><b>' + esc(title) + '</b><span>' + esc(help) + '</span></span>' + I('chevR', 'flip hub-go') + '</button>';
+  const days = Object.keys(S.closed || {}).filter(d => d >= S.today).sort();
+  openSheet('<div class="sh" id="hubBlock">' + sheetHead(t('hubBlock'), true) + '<div class="sh-body"><nav class="hub">' +
+    row('block', 'blocked', t('blockT'), t('blockHelp')) + row('closedays', 'cal', t('closeDaysT'), t('closeHelp')) + '</nav>' +
+    '<section class="set-sec" aria-labelledby="sec-closed"><h3 id="sec-closed">' + esc(t('closedSoon')) + '</h3>' +
+    (days.length ? '<ul class="closed-soon">' + days.map(d => '<li><span><b>' + esc(dayLong(d)) + '</b><span dir="auto">' + esc(S.closed[d]) + '</span></span><button type="button" class="btn ghost" data-act="reopenday" data-date="' + esc(d) + '">' + esc(t('reopen')) + '</button></li>').join('') + '</ul>'
+      : '<p class="help sec-help">' + esc(t('noClosedSoon')) + '</p>') + '</section></div></div>', '#dlgTitle');
+}
+function openSetCount() {
+  openSheet('<div class="sh">' + sheetHead(t('secCount'), true) + '<div class="sh-body"><p class="help sec-help">' + esc(t('secCountHelp')) + '</p><div id="statsBox" aria-live="polite"><p class="help">' + esc(t('cLoading')) + '</p></div></div></div>', '#dlgTitle');
+  loadStats();
+}
+function openSetDetails() {
   const s = S.admin.settings || S.settings;
   const timeOpts = sel => { let o = ''; for (let m = 6 * 60; m <= 22 * 60; m += 15) { const v = toHM(m); o += '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + esc(fmtTime(v)) + '</option>'; } return o; };
   const dayChips = [0, 1, 2, 3, 4, 5, 6].map(i => '<label class="chip"><input type="checkbox" name="days" value="' + i + '"' + (s.days.indexOf(i) >= 0 ? ' checked' : '') + '><span>' +
     esc(new Intl.DateTimeFormat(loc(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + i)))) + '</span></label>').join('');
   const depRow = d => '<div class="dep-row" data-id="' + esc(d.id || '') + '"><input class="inp" aria-label="' + esc(t('sDepEn')) + '" value="' + esc(d.en || '') + '" dir="ltr"><input class="inp" aria-label="' + esc(t('sDepAr')) + '" value="' + esc(d.ar || '') + '" dir="rtl"><button type="button" class="icon-btn" data-act="deldep" aria-label="' + esc(t('sRemove', { x: d.en || d.ar || '' })) + '">' + I('x') + '</button></div>';
   const field = (lbl, inner, help) => '<label class="field"><span class="lbl">' + esc(lbl) + '</span>' + inner + (help ? '<p class="help">' + esc(help) + '</p>' : '') + '</label>';
-  openSheet('<form class="sh" id="setForm" novalidate>' + sheetHead(t('settingsT')) + '<div class="sh-body"><div id="setAlert"></div>' +
-    '<div class="two">' + field(t('sCenterEn'), '<input class="inp" name="centerEn" dir="ltr" maxlength="120" value="' + esc(s.centerEn) + '">') + field(t('sCenterAr'), '<input class="inp" name="centerAr" dir="rtl" maxlength="120" value="' + esc(s.centerAr) + '">') + '</div>' +
-    '<div class="two">' + field(t('sHallEn'), '<input class="inp" name="hallEn" dir="ltr" maxlength="60" value="' + esc(s.hallEn) + '">') + field(t('sHallAr'), '<input class="inp" name="hallAr" dir="rtl" maxlength="60" value="' + esc(s.hallAr) + '">') + '</div>' +
-    '<div class="two">' + field(t('sOpen'), '<select class="inp num" name="open">' + timeOpts(s.open) + '</select>') + field(t('sClose'), '<select class="inp num" name="close">' + timeOpts(s.close) + '</select>') + '</div>' +
-    '<fieldset class="field"><legend class="lbl">' + esc(t('sDays')) + '</legend><div class="chips">' + dayChips + '</div></fieldset>' +
-    field(t('sAhead'), '<input class="inp" type="number" inputmode="numeric" name="maxDaysAhead" min="1" max="365" value="' + esc(s.maxDaysAhead) + '" style="max-width:160px">') +
-    field(t('sNotify'), '<input class="inp" type="text" name="notify" dir="ltr" autocomplete="off" spellcheck="false" value="' + esc((s.notify || []).join(', ')) + '">', t('sNotifyHelp')) +
-    '<label class="chip" style="margin:0 0 22px"><input type="checkbox" name="dailyEmail"' + (s.dailyEmail ? ' checked' : '') + '><span>' + I('check') + esc(t('sDaily')) + '</span></label>' +
-    '<fieldset class="field"><legend class="lbl">' + esc(t('sDeps')) + '</legend><div class="deps-edit" id="depList">' + s.departments.map(depRow).join('') + '</div>' +
-    '<p style="margin:10px 0 0"><button type="button" class="btn ghost" data-act="adddep">' + I('plus') + esc(t('sAddDep')) + '</button></p></fieldset>' +
-    field(t('sPin'), '<input class="inp" type="password" name="newPin" inputmode="numeric" autocomplete="new-password" maxlength="12" dir="ltr" style="max-width:220px">', t('sPinHelp')) +
+  const sec = (id, title, help, inner) => '<section class="set-sec" aria-labelledby="sec-' + id + '"><h3 id="sec-' + id + '">' + esc(title) + '</h3>' + (help ? '<p class="help sec-help">' + esc(help) + '</p>' : '') + inner + '</section>';
+  openSheet('<form class="sh" id="setForm" novalidate>' + sheetHead(t('hubDetails'), true) + '<div class="sh-body"><div id="setAlert"></div>' +
+    sec('hours', t('secHours'), t('secHoursHelp'),
+      '<div class="two">' + field(t('sOpen'), '<select class="inp num" name="open">' + timeOpts(s.open) + '</select>') + field(t('sClose'), '<select class="inp num" name="close">' + timeOpts(s.close) + '</select>') + '</div>' +
+      '<fieldset class="field"><legend class="lbl">' + esc(t('sDays')) + '</legend><div class="chips">' + dayChips + '</div></fieldset>' +
+      field(t('sAhead'), '<input class="inp" type="number" inputmode="numeric" name="maxDaysAhead" min="1" max="365" value="' + esc(s.maxDaysAhead) + '" style="max-width:160px">')) +
+    sec('mail', t('secMail'), t('secMailHelp'),
+      field(t('sNotify'), '<input class="inp" type="text" name="notify" dir="ltr" autocomplete="off" spellcheck="false" value="' + esc((s.notify || []).join(', ')) + '">', t('sNotifyHelp')) +
+      '<label class="chip"><input type="checkbox" name="dailyEmail"' + (s.dailyEmail ? ' checked' : '') + '><span>' + I('check') + esc(t('sDaily')) + '</span></label>') +
+    sec('deps', t('secDeps'), t('secDepsHelp'),
+      '<div class="deps-edit" id="depList">' + s.departments.map(depRow).join('') + '</div>' +
+      '<p style="margin:10px 0 0"><button type="button" class="btn ghost" data-act="adddep">' + I('plus') + esc(t('sAddDep')) + '</button></p>') +
+    sec('names', t('secNames'), '',
+      '<div class="two">' + field(t('sCenterEn'), '<input class="inp" name="centerEn" dir="ltr" maxlength="120" value="' + esc(s.centerEn) + '">') + field(t('sCenterAr'), '<input class="inp" name="centerAr" dir="rtl" maxlength="120" value="' + esc(s.centerAr) + '">') + '</div>' +
+      '<div class="two">' + field(t('sHallEn'), '<input class="inp" name="hallEn" dir="ltr" maxlength="60" value="' + esc(s.hallEn) + '">') + field(t('sHallAr'), '<input class="inp" name="hallAr" dir="rtl" maxlength="60" value="' + esc(s.hallAr) + '">') + '</div>') +
+    sec('pin', t('secPin'), t('secPinHelp'),
+      field(t('sPin'), '<input class="inp" type="password" name="newPin" inputmode="numeric" autocomplete="new-password" maxlength="12" dir="ltr" style="max-width:220px">', t('sPinHelp'))) +
     '</div><div class="sh-foot"><button type="submit" class="btn primary block" id="setGo">' + esc(t('saveS')) + '</button></div></form>', '#dlgTitle');
   dlg.dataset.depRow = '1';
   $('#setForm').addEventListener('submit', async e => {
@@ -1546,13 +1751,34 @@ function openSettings() {
   });
 }
 
+async function loadStats() {
+  const box = $('#statsBox'); if (!box || !S.admin) return;
+  box.innerHTML = '<p class="help">' + esc(t('cLoading')) + '</p>';
+  let r;
+  try { r = await api.stats(S.admin.token); } catch (x) { r = null; }
+  if (!$('#statsBox')) return;
+  if (!r || !r.ok) {
+    if (r && r.error === 'needLogin') endDesk();
+    box.innerHTML = '<p class="help">' + esc(t('cFail')) + '</p><button type="button" class="btn ghost" data-act="stats">' + esc(t('cReload')) + '</button>'; return;
+  }
+  const n = x => esc(fmtNum(x || 0));
+  const v = r.visits;
+  const tiles = [[t('cToday'), v.today], [t('cMonth'), v.month], [t('cAll'), v.total]].map(x => '<div class="stat"><b class="num">' + n(x[1]) + '</b><span>' + esc(x[0]) + '</span></div>').join('');
+  const keys = TYPE_KEYS.concat(Object.keys(r.types).filter(k => TYPE_KEYS.indexOf(k) < 0 && (r.types[k].all || r.types[k].month)));
+  const rows = keys.map(k => '<tr><th scope="row"><span class="st-type">' + I(k) + esc(typeName(k)) + '</span></th><td class="num">' + n((r.types[k] || {}).month) + '</td><td class="num">' + n((r.types[k] || {}).all) + '</td></tr>').join('');
+  box.innerHTML = '<p class="lbl" style="margin-bottom:8px">' + esc(t('cVisits')) + '</p><div class="stats">' + tiles + '</div>' +
+    (v.since ? '<p class="help" style="margin:6px 0 16px">' + esc(t('cSince', { d: fmtDate(v.since, { day: 'numeric', month: 'long', year: 'numeric' }) })) + '</p>' : '') +
+    '<table class="st-table"><thead><tr><th scope="col">' + esc(t('cType')) + '</th><th scope="col">' + esc(t('cMonth')) + '</th><th scope="col">' + esc(t('cAll')) + '</th></tr></thead><tbody>' + rows +
+    '<tr class="tot"><th scope="row">' + esc(t('cTotal')) + '</th><td class="num">' + n(r.total.month) + '</td><td class="num">' + n(r.total.all) + '</td></tr>' +
+    '<tr class="can"><th scope="row">' + esc(t('cCancelled')) + '</th><td class="num">' + n(r.cancelled.month) + '</td><td class="num">' + n(r.cancelled.all) + '</td></tr></tbody></table>';
+}
 function openCloseDays() {
   const first = S.sel >= S.today ? S.sel : S.today;
-  openSheet('<form class="sh" id="closeForm" novalidate>' + sheetHead(t('closeDaysT')) + '<div class="sh-body"><div id="closeAlert"></div>' +
+  openSheet('<form class="sh" id="closeForm" novalidate>' + sheetHead(t('closeDaysT'), true) + '<div class="sh-body"><p class="help sec-help">' + esc(t('closeHelp')) + '</p><div id="closeAlert"></div>' +
     '<div class="two"><label class="field"><span class="lbl">' + esc(t('closeFrom')) + '</span><input class="inp" type="date" name="from" id="cFrom" min="' + S.today + '" value="' + first + '"></label>' +
     '<label class="field"><span class="lbl">' + esc(t('closeTo')) + '</span><input class="inp" type="date" name="to" id="cTo" min="' + S.today + '" value="' + first + '"></label></div>' +
     '<p class="help" style="margin:-10px 0 18px">' + esc(t('closeToHelp')) + '</p>' +
-    '<label class="field"><span class="lbl">' + esc(t('closeReason')) + '</span><input class="inp" name="reason" maxlength="80" value="' + esc(t('closeReasonDef')) + '"></label>' +
+    '<label class="field"><span class="lbl">' + esc(t('closeReason')) + '</span><input class="inp" name="reason" id="cReason" maxlength="80" required autocomplete="off" placeholder="' + esc(t('closeReasonPh')) + '"></label>' +
     '<div id="closeHas"></div></div><div class="sh-foot"><button type="submit" class="btn primary block" id="closeGo">' + esc(t('closeGo')) + '</button></div></form>', '#dlgTitle');
   const f = $('#closeForm');
   const affected = () => {
@@ -1566,15 +1792,16 @@ function openCloseDays() {
     const list = affected();
     $('#closeHas').innerHTML = list.length ? '<p class="lbl" style="margin-bottom:6px">' + esc(t('closeHas')) + '</p><ul class="close-list">' +
       list.map(x => '<li>' + esc(dayLong(x.date) + ' · ' + fmtRange(x.start, x.end) + ' · ' + showTitle(x)) + '</li>').join('') + '</ul>' +
-      '<label class="chip"><input type="checkbox" name="cancel" checked><span>' + I('check') + esc(t('closeCancel')) + '</span></label><p class="help">' + esc(t('closeCancelHelp')) + '</p>' : '';
+      '<label class="chip"><input type="checkbox" name="cancel"><span>' + I('check') + esc(t('closeCancel')) + '</span></label><p class="help">' + esc(t('closeCancelHelp2')) + '</p>' : '';
   };
   f.addEventListener('change', e => { if (e.target.type === 'date') showHas(); });
   showHas();
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(f);
-    const p = { from: fd.get('from'), to: fd.get('to') || fd.get('from'), reason: String(fd.get('reason') || '').trim() || t('closeReasonDef'), cancel: !!fd.get('cancel') };
+    const p = { from: fd.get('from'), to: fd.get('to') || fd.get('from'), reason: String(fd.get('reason') || '').trim(), cancel: !!fd.get('cancel') };
     if (!p.from || p.to < p.from || diffDays(p.from, p.to) > 31) { $('#closeAlert').innerHTML = alertBox(t('eRange')); return; }
+    if (p.reason.length < 2) { $('#closeAlert').innerHTML = alertBox(t('eReason')); $('#cReason').setAttribute('aria-invalid', 'true'); $('#cReason').focus(); return; }
     const btn = $('#closeGo'); busyBtn(btn, true, t('closing'));
     let res;
     try { res = await api.closeDays(S.admin.token, p); } catch (x) { busyBtn(btn, false); $('#closeAlert').innerHTML = alertBox(t('eNet')); return; }
@@ -1631,13 +1858,20 @@ document.addEventListener('click', async e => {
     case 'start': if (S.settings) showView('cal'); else if (S.bootFailed) location.reload(); else { S.wantCal = true; busyBtn(el, true, t('loading')); } break;
     case 'home': showView('home'); break;
     case 'desk': S.admin ? openUpcoming() : openDeskLogin(); break;
-    case 'upcoming': try { await loadAdminList(); } catch (x) { /* show cached */ } openUpcoming(); break;
+    case 'upcoming': if (S.settings) openUpcoming(); break;
+    case 'setdetails': openSetDetails(); break;
+    case 'setblock': openSetBlock(); break;
+    case 'setcount': openSetCount(); break;
+    case 'back': openSettings(); break;
+    case 'reopenday': await reopenDay(el.dataset.date); if ($('#hubBlock')) openSetBlock(); break;
     case 'block': openBook({ date: isOpenDay(S.sel) && S.sel >= S.today ? S.sel : S.today }, 'block'); break;
     case 'settings': openSettings(); break;
     case 'closedays': openCloseDays(); break;
     case 'reopen': reopenDay(S.sel); break;
     case 'exit': endDesk(); break;
     case 'askcancel': askCancel(el.dataset.id); break;
+    case 'askdel': askDelete(el.dataset.id); break;
+    case 'stats': loadStats(); break;
     case 'change': openEdit(el.dataset.id); break;
     case 'today': selectDay(S.today, true); break;
     case 'mycode': { const f = dlg.querySelector('.sh-foot'); if (f) f.innerHTML = ownerBtns(el.dataset.id); break; }
@@ -1645,7 +1879,7 @@ document.addEventListener('click', async e => {
     case 'keep': { $('#cancelBox').innerHTML = ''; const f = dlg.querySelector('.sh-foot'); if (f) f.hidden = false; break; }
     case 'copycode': if (await copyText(el.dataset.code)) { el.innerHTML = I('check'); el.setAttribute('aria-label', t('copied')); toast(t('copied')); } break;
     case 'copylist': if (await copyText(listText())) toast(t('listCopied')); break;
-    case 'wholeday': { const g = formFree()[0]; if (g) { $('#fStart').value = toHM(g[0]); $('#fEnd').value = toHM(g[1]); updateSubmit(); } break; }
+    case 'wholeday': setWhole(!formWhole); break;
     case 'adddep': { const list = $('#depList'); const div = document.createElement('div'); div.innerHTML = '<div class="dep-row" data-id=""><input class="inp" aria-label="' + esc(t('sDepEn')) + '" dir="ltr"><input class="inp" aria-label="' + esc(t('sDepAr')) + '" dir="rtl"><button type="button" class="icon-btn" data-act="deldep" aria-label="' + esc(t('sRemove', { x: '' })) + '">' + I('x') + '</button></div>'; list.appendChild(div.firstChild); list.lastChild.querySelector('input').focus(); sheetDirty = true; break; }
     case 'deldep': el.closest('.dep-row').remove(); sheetDirty = true; break;
   }
@@ -1679,7 +1913,8 @@ setInterval(() => {
 applyLang();
 (async function start() {
   try {
-    const res = await api.boot();
+    const first = !store.sget('visited'); store.sset('visited', 1);
+    const res = await api.boot(first);
     if (!res || !res.ok) throw new Error('boot');
     S.settings = res.settings; S.today = res.today; S.nowMin = res.nowMin; S.closed = Object.assign({}, res.settings.closed || {});
     S.sel = isOpenDay(S.today) ? S.today : nextOpenDay(S.today);
